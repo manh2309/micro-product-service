@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: product-service
+  datasource:
+    url: jdbc:mysql://localhost:3306/product-service
+    username: root
+    password: 123456
+  jpa:
+    show-sql: true
+
+server:
+  port: 9000

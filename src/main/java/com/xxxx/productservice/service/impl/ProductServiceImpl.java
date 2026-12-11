@@ -1,0 +1,32 @@
+package com.xxxx.productservice.service.impl;
+
+import com.xxxx.productservice.dto.Request.CreateProductReq;
+import com.xxxx.productservice.entity.Product;
+import com.xxxx.productservice.exception.ApplicationException;
+import com.xxxx.productservice.mapper.ProductMapper;
+import com.xxxx.productservice.repository.CategoryRepository;
+import com.xxxx.productservice.repository.ProductRepository;
+import com.xxxx.productservice.service.ProductService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class ProductServiceImpl implements ProductService {
+    private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
+
+    @Override
+    public Product create(CreateProductReq createProductReq) {
+        var existedCategoryOptional = categoryRepository.findById(createProductReq.getCategoryId());
+        if(existedCategoryOptional.isEmpty()) {
+            throw new ApplicationException("Category not found");
+        }
+
+        Product creatingProduct = productMapper.toEntity(createProductReq);
+        return productRepository.save(creatingProduct);
+    }
+}
