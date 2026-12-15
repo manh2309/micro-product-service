@@ -2,6 +2,7 @@ package com.xxxx.productservice.controller;
 
 import com.xxxx.productservice.dto.BaseResponse;
 import com.xxxx.productservice.dto.Request.CreateProductReq;
+import com.xxxx.productservice.dto.Request.ProductFilter;
 import com.xxxx.productservice.entity.Product;
 import com.xxxx.productservice.service.ProductService;
 import jakarta.validation.Valid;
@@ -13,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
+
 @Slf4j
 @RestController
 @RequiredArgsConstructor
@@ -23,5 +26,11 @@ public class ProductController {
     @PostMapping
     public ResponseEntity<BaseResponse<Product>> create(@RequestBody @Valid CreateProductReq createProductReq) {
         return ResponseEntity.ok(new BaseResponse<>(productService.create(createProductReq), "success"));
+    }
+
+    @PostMapping("/search")
+    public ResponseEntity<BaseResponse<List<Product>>> search(@RequestBody ProductFilter productFilter) {
+        List<Product> products = productService.search(productFilter);
+        return ResponseEntity.ok(new BaseResponse<>(products, "success"));
     }
 }

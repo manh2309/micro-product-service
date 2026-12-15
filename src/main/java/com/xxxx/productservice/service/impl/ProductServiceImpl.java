@@ -1,6 +1,7 @@
 package com.xxxx.productservice.service.impl;
 
 import com.xxxx.productservice.dto.Request.CreateProductReq;
+import com.xxxx.productservice.dto.Request.ProductFilter;
 import com.xxxx.productservice.entity.Product;
 import com.xxxx.productservice.exception.ApplicationException;
 import com.xxxx.productservice.mapper.ProductMapper;
@@ -10,6 +11,8 @@ import com.xxxx.productservice.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
 
 @Slf4j
 @Service
@@ -28,5 +31,10 @@ public class ProductServiceImpl implements ProductService {
 
         Product creatingProduct = productMapper.toEntity(createProductReq);
         return productRepository.save(creatingProduct);
+    }
+
+    @Override
+    public List<Product> search(ProductFilter productFilter) {
+        return productRepository.findByIdInAndIsDeletedFalse(productFilter.getIds());
     }
 }
