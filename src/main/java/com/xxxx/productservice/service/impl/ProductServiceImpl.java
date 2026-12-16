@@ -1,6 +1,8 @@
 package com.xxxx.productservice.service.impl;
 
 import com.xxxx.productservice.dto.Request.CreateProductReq;
+import com.xxxx.productservice.dto.Request.DeductStockItem;
+import com.xxxx.productservice.dto.Request.DeductStockReq;
 import com.xxxx.productservice.dto.Request.ProductFilter;
 import com.xxxx.productservice.entity.Product;
 import com.xxxx.productservice.exception.ApplicationException;
@@ -11,7 +13,9 @@ import com.xxxx.productservice.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Slf4j
@@ -36,5 +40,21 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<Product> search(ProductFilter productFilter) {
         return productRepository.findByIdInAndIsDeletedFalse(productFilter.getIds());
+    }
+
+    @Override
+    @Transactional
+    public void deductStock(DeductStockReq items) {
+        items.getItems().stream()
+                .sorted(Comparator.comparing(DeductStockItem::getProductId))
+                .forEach(item -> {
+                    int updated = productRepository.deductStock(item.getProductId(), item.getQuantity());
+                    if (updated == 0) {
+                        Product p = productRepository.findById(item.getProductId())
+                                .filter(prod -> !Boolean.TRUE.equals(prod.getIsDeleted()))
+                                .orElseThrow(() -> new ApplicationException("Product " + item.getProductId() + " không tồn tại"));
+                        throw new ApplicationException("Product " + item.getProductId() + " không đủ tồn kho (còn " + p.getStock() + ")");
+                    }
+                });
     }
 }
